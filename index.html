@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA O and D Ratings Analytics</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- D3.js -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+</head>
+<body>
+    <!-- Introduction-->
+    <header>
+        <h1>NBA Analytics</h1>
+        <h2>Los Angeles Lakers</h2>
+
+        <p>2026-27 Season Performance</p>
+
+        <p>
+            Exploring offensive and defensive efficiency
+            throughout the NBA season.
+        </p>
+    </header>
+
+    <!-- Scrolly Code-->
+    <main id="scrolly">
+        <!-- Visualization -->
+        <div id="visualization">
+            <div id="ratings">
+                <div class="rating-card">
+                    <h3>Offensive Rating</h3>
+                    <h2 id="offensive-rating">--</h2>
+                    <p id="offensive-rank">Rank: --</p>
+                </div>
+                <div class="rating-card">
+                    <h3>Defensive Rating</h3>
+                    <h2 id="defensive-rating">--</h2>
+                    <p id="defensive-rank">Rank: --</p>
+                </div>
+            </div>
+            <div id="chart"></div>
+        </div>
+
+        <!-- Game Checkpoints-->
+        <div id="story">
+            <section class="step" data-game="5">
+                <h2>Games 1-5</h2>
+            </section>
+
+            <section class="step" data-game="10">
+                <h2>Games 6-10</h2>
+            </section>
+
+            <section class="step" data-game="15">
+                <h2>Games 11-15</h2>
+            </section>
+
+            <section class="step" data-game="20">
+                <h2>Games 16-20</h2>
+            </section>
+
+            <section class="step" data-game="25">
+                <h2>Games 21-25</h2>
+            </section>
+
+            <section class="step" data-game="30">
+                <h2>Games 26-30</h2>
+            </section>
+        </div>
+    </main>
+    <footer>
+        <p>NBA Analytics | 2026-27 Season</p>
+    </footer>
+    <script src="main.js"></script>
+</body>
+</html>
