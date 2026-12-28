@@ -107,3 +107,74 @@ footer {
     background-color: #170c21;
     color: white;
 }
+
+.step {
+    color: black;
+    opacity: 0.5;
+    transition: opacity 0.3s;
+}
+
+.step.active {
+    opacity: 1;
+    outline: 3px solid #552583;
+}
+
+.game-row {
+    padding: 12px 0;
+    border-bottom: 1px solid #dddddd;
+}
+
+.game-row:last-child {
+    border-bottom: none;
+}
+
+.game-date {
+    font-size: 13px;
+    color: #666666;
+    margin: 0;
+}
+
+.game-row h3 {
+    font-size: 18px;
+    margin: 5px 0;
+}
+
+.game-score {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+.win {
+    color: green;
+}
+
+.loss {
+    color: red;
+}
+
+.record {
+    font-size: 20px;
+    font-weight: bold;
+    color: #552583;
+    margin-top: 0;
+}
+
+.matchup {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: bold;
+}
+
+.team-logo {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+}
+
+.incomplete-checkpoint {
+    color: #b8860b;
+    font-size: 16px;
+    font-weight: bold;
+}
