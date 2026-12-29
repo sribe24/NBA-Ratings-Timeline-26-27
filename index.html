@@ -12,7 +12,7 @@
     <!-- Introduction-->
     <header>
         <h1>NBA Analytics</h1>
-        <h2>Los Angeles Lakers</h2>
+        <h2 id="team-name">Los Angeles Lakers</h2>
 
         <p>2026-27 Season Performance</p>
 
@@ -21,11 +21,48 @@
             throughout the NBA season.
         </p>
     </header>
+    
+    <!-- League-Wide Rankings -->
+    <section id="league-rankings">
+
+        <h2>NBA League Rankings</h2>
+
+        <div id="league-controls">
+
+            <select id="league-mode">
+                <option value="season">Season to Date</option>
+                <option value="recent">Last 5 Games</option>
+            </select>
+
+            <select id="league-metric">
+                <option value="ORtg">Offensive Rating</option>
+                <option value="DRtg">Defensive Rating</option>
+            </select>
+        </div>
+
+        <p id="league-date"></p>
+
+        <div id="league-chart"></div>
+
+    </section>
 
     <!-- Scrolly Code-->
     <main id="scrolly">
         <!-- Visualization -->
         <div id="visualization">
+            <div id="team-controls">
+                <label for="team-select">Select Team:</label>
+                <select id="team-select"></select>
+            </div>
+            <div id="performance-controls">
+                <button id="five-game-button" class="mode-button active">
+                    Every 5 Game Performance
+                </button>
+
+                <button id="season-button" class="mode-button">
+                    Season to Date Performance
+                </button>
+            </div>
             <div id="ratings">
                 <div class="rating-card">
                     <h3>Offensive Rating</h3>

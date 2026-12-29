@@ -1,25 +1,39 @@
 let lakersData = [];
 let lakersGames = [];
 let lakersSeason = [];
+let activeData = [];
+let nbaData = [];
+let nbaGames = [];
+let nbaSeason = [];
+let nbaRankings = [];
+let leagueMode = "season";
+let leagueMetrics = "ORtg";
+let selectedTeam = "LAL";
+let performanceMode = "recent";
+let activeCheckpoint = 5;
 let offensiveLine;
 let defensiveLine;
+let observer;
 
 async function loadData() {
-    lakersData = await d3.csv("data/lakers_timeline.csv",
-    d3.autoType);
+    nbaData = await d3.csv("data/nba_timeline.csv", d3.autoType);
+    nbaGames = await d3.csv("data/nba_games.csv", d3.autoType);
+    nbaSeason = await d3.csv("data/nba_season_timeline.csv", d3.autoType);
+    nbaRankings = await d3.csv("data/nba_rankings.csv", d3.autoType);
     
-    lakersGames = await d3.csv("data/lakers_games.csv", d3.autoType);
+    filterTeamData(selectedTeam);
 
-    lakersSeason = await d3.csv("data/lakers_season_timeline.csv", d3.autoType);
-    
-    console.log(lakersData);
-    console.log(lakersGames);
-    console.log(lakersSeason);
-    updateRatings(lakersData[0]);
+    console.log(nbaData);
+    console.log(nbaGames);
+    console.log(nbaSeason);
+    console.log(nbaRankings);
+    updateRatings(activeData[0]);
     createChart();
     updateChart(5);
     createStory();
     setupScrolling();
+    setupPerformanceControls();
+    setupTeamControls();
 }
 
 function updateRatings(data) {
@@ -35,6 +49,8 @@ function updateRatings(data) {
 }
 
 function createChart() {
+    d3.select("#chart").selectAll("*").remove();
+
     const width = 700;
     const height = 400;
 
@@ -51,7 +67,7 @@ function createChart() {
         .attr("width", "100%");
 
     const xScale = d3.scaleLinear()
-        .domain([5, d3.max(lakersData, d => d.GameNumber)])
+        .domain([5, d3.max(activeData, d => d.GameNumber)])
         .range([margin.left, width - margin.right]);
 
     const yScale = d3.scaleLinear()
@@ -59,7 +75,7 @@ function createChart() {
         .range([height - margin.bottom, margin.top]);
 
     const xAxis = d3.axisBottom(xScale)
-        .tickValues(lakersData.map(d => d.GameNumber));
+        .tickValues(activeData.map(d => d.GameNumber));
 
     const yAxis = d3.axisLeft(yScale)
         .ticks(6);
@@ -82,7 +98,7 @@ function createChart() {
 
     svg.append("path")
         .attr("id", "offensive-line")
-        .datum(lakersData)
+        .datum(activeData)
         .attr("fill", "none")
         .attr("stroke", "purple")
         .attr("stroke-width", 2)
@@ -90,14 +106,14 @@ function createChart() {
     
     svg.append("path")
         .attr("id", "defensive-line")
-        .datum(lakersData)
+        .datum(activeData)
         .attr("fill", "none")
         .attr("stroke", "gold")
         .attr("stroke-width", 2)
         .attr("d", defensiveLine);
     
     svg.selectAll(".offensive-point")
-        .data(lakersData)
+        .data(activeData)
         .join("circle")
         .attr("class", "offensive-point")
         .attr("cx", d => xScale(d.GameNumber))
@@ -106,7 +122,7 @@ function createChart() {
         .attr("fill", "purple");
 
     svg.selectAll(".defensive-point")
-        .data(lakersData)
+        .data(activeData)
         .join("circle")
         .attr("class", "defensive-point")
         .attr("cx", d => xScale(d.GameNumber))
@@ -159,14 +175,14 @@ function createChart() {
 
     svg.selectAll(".offensive-point")
     .append("title")
-    .text(d => `Games ${d.GameNumber - 4}-${d.GameNumber}
+    .text(d => `Games ${performanceMode === "season" ? 1 : d.GameNumber - 4}-${d.GameNumber}
 
 Offensive Rating: ${d.ORtg.toFixed(2)}
 Rank: ${d.ORtgRank} of ${d.TeamsRanked}`);
 
 svg.selectAll(".defensive-point")
     .append("title")
-    .text(d => `Games ${d.GameNumber - 4}-${d.GameNumber}
+    .text(d => `Games ${performanceMode === "season" ? 1 : d.GameNumber - 4}-${d.GameNumber}
 
 Defensive Rating: ${d.DRtg.toFixed(2)}
 Rank: ${d.DRtgRank} of ${d.TeamsRanked}`);
@@ -197,7 +213,7 @@ Rank: ${d.DRtgRank} of ${d.TeamsRanked}`);
 }
 
 function updateChart(gameNumber) {
-    const visibleData = lakersData.filter(
+    const visibleData = activeData.filter(
         d => d.GameNumber <= gameNumber
     );
 
@@ -223,24 +239,19 @@ function updateChart(gameNumber) {
 function setupScrolling() {
     const steps = document.querySelectorAll(".step");
 
-    const observer = new IntersectionObserver(entries => {
+    if (observer) {
+        observer.disconnect();
+    }
+
+    observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
 
                 const gameNumber = Number(entry.target.dataset.game);
 
-                const checkpoint = lakersData.find(
-                    d => d.GameNumber === gameNumber
-                );
+                activeCheckpoint = gameNumber;
 
-                if (checkpoint) {
-                    updateRatings(checkpoint);
-                    updateChart(gameNumber);
-                } else {
-                    const closestCheckpoint = lakersData[lakersData.length - 1];
-                    updateRatings(closestCheckpoint);
-                    updateChart(closestCheckpoint.GameNumber);
-                }
+                updatePerformance(gameNumber);
 
                 steps.forEach(step => {step.classList.remove("active");});
                 entry.target.classList.add("active");
@@ -258,6 +269,8 @@ function setupScrolling() {
 
 function createStory() {
     const story = d3.select("#story");
+
+    story.selectAll(".step").remove();
 
     const checkpoints = [...new Set(lakersGames.map(game => game.Checkpoint))];
 
@@ -293,7 +306,7 @@ function createStory() {
         d3.select(this)
             .append("p")
             .attr("class", "record")
-            .text(`The Lakers went ${wins}-${losses} in this stretch.`);
+            .text(`The ${selectedTeam} went ${wins}-${losses} in this stretch.`);
 
         const gameRows = d3.select(this)
             .selectAll(".game-row")
@@ -310,7 +323,7 @@ function createStory() {
 
         matchup.append("img")
             .attr("class", "team-logo")
-            .attr("src", getTeamLogo("LAL"));
+            .attr("src", getTeamLogo(selectedTeam));
 
         matchup.append("span")
             .text("vs");
@@ -329,6 +342,112 @@ function createStory() {
 
 function getTeamLogo(team) {
     return `https://a.espncdn.com/i/teamlogos/nba/500/${team.toLowerCase()}.png`;
+}
+
+function updatePerformance(gameNumber) {
+    const visibleData = activeData.filter(
+        d => d.GameNumber <= gameNumber
+    );
+
+    const checkpoint = visibleData[visibleData.length - 1];
+
+    if (checkpoint) {
+        updateRatings(checkpoint);
+        updateChart(checkpoint.GameNumber);
+    }
+}
+
+function setupPerformanceControls() {
+    d3.select("#five-game-button")
+        .on("click", () => changePerformanceMode("recent"));
+
+    d3.select("#season-button")
+        .on("click", () => changePerformanceMode("season"));
+}
+
+function changePerformanceMode(mode) {
+    performanceMode = mode;
+
+    if (mode === "recent") {
+        activeData = lakersData;
+    } else {
+        activeData = lakersSeason;
+    }
+
+    d3.select("#five-game-button")
+        .classed("active", mode === "recent");
+
+    d3.select("#season-button")
+        .classed("active", mode === "season");
+
+    createChart();
+    updatePerformance(activeCheckpoint);
+}
+
+function filterTeamData(team) {
+    selectedTeam = team;
+
+    lakersData = nbaData.filter(
+        d => d.Team === team
+    );
+
+    lakersGames = nbaGames.filter(
+        d => d.Team === team
+    );
+
+    lakersSeason = nbaSeason.filter(
+        d => d.Team === team
+    );
+
+    if (performanceMode === "recent") {
+        activeData = lakersData;
+    } else {
+        activeData = lakersSeason;
+    }
+}
+
+function setupTeamControls() {
+
+    const teams = [...new Set(
+        nbaGames.map(d => d.Team)
+    )].sort();
+
+    d3.select("#team-select")
+        .selectAll("option")
+        .data(teams)
+        .join("option")
+        .attr("value", d => d)
+        .text(d => d);
+
+    d3.select("#team-select")
+        .property("value", selectedTeam);
+
+    d3.select("#team-select")
+        .on("change", function() {
+            changeTeam(this.value);
+        });
+}
+
+function changeTeam(team) {
+
+    filterTeamData(team);
+
+    activeCheckpoint = 5;
+
+    d3.select("#team-name").text(team);
+
+    createChart();
+
+    updatePerformance(activeCheckpoint);
+
+    createStory();
+
+    setupScrolling();
+
+    window.scrollTo(0, 0);
+
+    console.log("Selected Team:", selectedTeam);
+    console.log(activeData);
 }
 
 loadData();
