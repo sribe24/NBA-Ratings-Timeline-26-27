@@ -274,3 +274,69 @@ footer {
 #league-date {
     text-align: center;
 }
+
+#league-toggle-container {
+    text-align: center;
+    margin: 25px 0;
+}
+
+#league-toggle {
+    padding: 14px 30px;
+    font-size: 18px;
+    font-weight: bold;
+    background-color: #552583;
+    color: white;
+    border: 2px solid #FDB927;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#league-toggle:hover {
+    background-color: #FDB927;
+    color: black;
+}
+
+#league-rankings[hidden] {
+    display: none;
+}
+
+#methodology {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+#methodology details {
+    background-color: #171717;
+    color: white;
+    border: 2px solid #552583;
+    border-radius: 10px;
+    padding: 25px;
+}
+
+#methodology summary {
+    font-size: 24px;
+    font-weight: bold;
+    color: #FDB927;
+    cursor: pointer;
+}
+
+#methodology h3 {
+    color: #FDB927;
+    margin-top: 30px;
+}
+
+#methodology p {
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.formula {
+    background-color: #292929;
+    border-left: 4px solid #FDB927;
+    padding: 15px;
+    margin: 20px 0;
+    font-family: monospace;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}

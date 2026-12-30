@@ -21,9 +21,12 @@
             throughout the NBA season.
         </p>
     </header>
-    
+
     <!-- League-Wide Rankings -->
-    <section id="league-rankings">
+    <div id="league-toggle-container">
+        <button id="league-toggle">Show League Rankings</button>
+    </div>
+    <section id="league-rankings" hidden>
 
         <h2>NBA League Rankings</h2>
 
@@ -81,6 +84,139 @@
         <!-- Game Checkpoints-->
         <div id="story"></div>
     </main>
+
+    <section id="methodology">
+
+    <details>
+        <summary>Project Methodology</summary>
+
+        <h3>Project Overview</h3>
+
+        <p>
+            This project explores offensive and defensive
+            efficiency across all 30 NBA teams throughout
+            the 2026-27 NBA season. The goal is to visualize
+            changes in team performance over time and
+            compare teams across the league.
+        </p>
+
+        <h3>Data Source</h3>
+
+        <p>
+            NBA team box score data is collected using the
+            SportsDataverse Python package. The data is
+            processed using Python, Pandas, and NumPy,
+            and visualized using D3.js.
+        </p>
+
+        <h3>Estimated Possessions</h3>
+
+        <p>
+            Team possessions are estimated using field goal
+            attempts, free throw attempts, offensive
+            rebounds, and turnovers.
+        </p>
+
+        <div class="formula">
+            Possessions = FGA + (0.44 × FTA) - OREB + TOV
+        </div>
+
+        <p>
+            The coefficient of 0.44 accounts for the fact
+            that not every free throw attempt represents
+            the end of a possession.
+        </p>
+
+        <h3>Offensive Rating (ORtg)</h3>
+
+        <p>
+            Offensive rating measures the number of points
+            a team scores per 100 estimated possessions.
+            A higher offensive rating indicates greater
+            offensive efficiency.
+        </p>
+
+        <div class="formula">
+            ORtg = (Points Scored / Possessions) × 100
+        </div>
+
+        <h3>Defensive Rating (DRtg)</h3>
+
+        <p>
+            Defensive rating measures the number of points
+            a team allows per 100 estimated opponent
+            possessions. A lower defensive rating indicates
+            greater defensive efficiency.
+        </p>
+
+        <div class="formula">
+            DRtg = (Opponent Points / Opponent Possessions) × 100
+        </div>
+
+        <h3>Five-Game Performance</h3>
+
+        <p>
+            Individual team performance is evaluated in
+            five-game intervals throughout the season.
+            Ratings are calculated using the total points
+            and estimated possessions within each interval.
+        </p>
+
+        <p>
+            League rankings at each checkpoint compare
+            teams using their five most recent completed
+            games as of that checkpoint date.
+        </p>
+
+        <h3>Season-to-Date Performance</h3>
+
+        <p>
+            Season-to-date ratings are calculated using
+            cumulative points and estimated possessions
+            from the beginning of the season through
+            each checkpoint.
+        </p>
+
+        <h3>League Rankings</h3>
+
+        <p>
+            Offensive rankings are determined by sorting
+            offensive ratings from highest to lowest.
+            Defensive rankings are determined by sorting
+            defensive ratings from lowest to highest.
+        </p>
+
+        <p>
+            The league-wide visualization allows users to
+            compare each team's five most recent completed
+            games or cumulative season performance.
+        </p>
+
+        <h3>Limitations and Methodological Differences</h3>
+
+        <p>
+            All ratings and rankings presented in this
+            project are independently calculated using
+            estimated possessions. As a result, values
+            may differ from official NBA statistics.
+        </p>
+
+        <p>
+            Additionally, this project includes the NBA
+            Cup championship game, which is excluded
+            from official regular-season statistics.
+        </p>
+
+        <p>
+            This project is intended for educational,
+            analytical, and data visualization purposes
+            and is not affiliated with the NBA.
+        </p>
+
+    </details>
+
+    </section>
+
     <footer>
         <p>NBA Analytics | 2026-27 Season</p>
     </footer>

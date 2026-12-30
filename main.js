@@ -7,7 +7,7 @@ let nbaGames = [];
 let nbaSeason = [];
 let nbaRankings = [];
 let leagueMode = "season";
-let leagueMetrics = "ORtg";
+let leagueMetric = "ORtg";
 let selectedTeam = "LAL";
 let performanceMode = "recent";
 let activeCheckpoint = 5;
@@ -34,6 +34,9 @@ async function loadData() {
     setupScrolling();
     setupPerformanceControls();
     setupTeamControls();
+    createLeagueChart();
+    setupLeagueControls();
+    setupLeagueToggle();
 }
 
 function updateRatings(data) {
@@ -448,6 +451,160 @@ function changeTeam(team) {
 
     console.log("Selected Team:", selectedTeam);
     console.log(activeData);
+}
+
+function createLeagueChart() {
+
+    d3.select("#league-chart").selectAll("*").remove();
+
+    const leagueData = nbaRankings.filter(
+        d => d.Mode === leagueMode
+    );
+
+    d3.select("#league-date")
+    .text(
+        `Data through ${d3.utcFormat("%B %d, %Y")(leagueData[0].Date)}`
+    );
+
+    leagueData.sort((a, b) =>
+        leagueMetric === "ORtg"
+            ? b.ORtg - a.ORtg
+            : a.DRtg - b.DRtg
+    );
+
+    const width = 1000;
+    const height = 1100;
+
+    const margin = {
+        top: 30,
+        right: 80,
+        bottom: 50,
+        left: 120
+    };
+
+    const svg = d3.select("#league-chart")
+        .append("svg")
+        .attr("viewBox", `0 0 ${width} ${height}`)
+        .attr("width", "100%");
+
+    const xScale = d3.scaleLinear()
+        .domain([
+            0,
+            d3.max(leagueData, d => d[leagueMetric])
+        ])
+        .nice()
+        .range([margin.left, width - margin.right]);
+
+    const yScale = d3.scaleBand()
+        .domain(leagueData.map(d => d.Team))
+        .range([margin.top, height - margin.bottom])
+        .padding(0.2);
+
+    svg.selectAll(".league-bar")
+        .data(leagueData)
+        .join("rect")
+        .attr("class", "league-bar")
+        .attr("x", xScale(0))
+        .attr("y", d => yScale(d.Team))
+        .attr("width", d =>
+            xScale(d[leagueMetric]) - xScale(0)
+        )
+        .attr("height", yScale.bandwidth())
+        .attr("fill",
+            leagueMetric === "ORtg" ? "#552583" : "#FDB927"
+        );
+
+    svg.append("g")
+        .attr("transform",
+            `translate(0, ${height - margin.bottom})`
+        )
+        .call(d3.axisBottom(xScale));
+
+    svg.selectAll(".league-rank")
+        .data(leagueData)
+        .join("text")
+        .attr("class", "league-rank")
+        .attr("x", 10)
+        .attr("y", d =>
+            yScale(d.Team) + yScale.bandwidth() / 2
+        )
+        .attr("dominant-baseline", "middle")
+        .attr("font-size", 14)
+        .text(d => d[leagueMetric + "Rank"]);
+    
+    svg.selectAll(".league-logo")
+        .data(leagueData)
+        .join("image")
+        .attr("class", "league-logo")
+        .attr("href", d => getTeamLogo(d.Team))
+        .attr("x", 35)
+        .attr("y", d => yScale(d.Team))
+        .attr("width", 30)
+        .attr("height", yScale.bandwidth());
+    
+    svg.selectAll(".league-team")
+        .data(leagueData)
+        .join("text")
+        .attr("class", "league-team")
+        .attr("x", 75)
+        .attr("y", d =>
+            yScale(d.Team) + yScale.bandwidth() / 2
+        )
+        .attr("dominant-baseline", "middle")
+        .attr("font-size", 14)
+        .text(d => d.Team);
+
+    svg.selectAll(".league-value")
+        .data(leagueData)
+        .join("text")
+        .attr("class", "league-value")
+        .attr("x", d => xScale(d[leagueMetric]) + 10)
+        .attr("y", d =>
+            yScale(d.Team) + yScale.bandwidth() / 2
+        )
+        .attr("dominant-baseline", "middle")
+        .attr("font-size", 14)
+        .text(d => d[leagueMetric].toFixed(2));
+
+}
+
+function setupLeagueControls() {
+
+    d3.select("#league-mode")
+        .on("change", function() {
+
+            leagueMode = this.value;
+
+            createLeagueChart();
+        });
+
+    d3.select("#league-metric")
+        .on("change", function() {
+
+            leagueMetric = this.value;
+
+            createLeagueChart();
+        });
+}
+
+function setupLeagueToggle() {
+
+    d3.select("#league-toggle")
+        .on("click", function() {
+
+            const leagueSection = d3.select("#league-rankings");
+
+            const isHidden = leagueSection.property("hidden");
+
+            leagueSection.property("hidden", !isHidden);
+
+            d3.select(this)
+                .text(
+                    isHidden
+                        ? "Hide League Rankings"
+                        : "View League Rankings"
+                );
+        });
 }
 
 loadData();
